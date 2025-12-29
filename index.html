@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFRASENSE | Infrastructure Intelligence Layer</title>
+    <meta name="description"
+        content="Predicting infrastructure failure before collapse happens using AI-based risk intelligence.">
+
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- External Resources -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="landing.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="container"
+            style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 100%; padding: 0 40px;">
+            <div class="logo" style="margin-right: auto;">
+                <i class="fas fa-shield-halved text-accent"></i>
+                <span class="text-gradient">INFRASENSE</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#dashboard">Dashboard</a>
+                <a href="#map-section">Maps</a>
+                <a href="#report-modal" onclick="showReportForm(); return false;">Report a Complaint</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#Contact">Contact Us</a>
+
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="btn btn-outline" onclick="toggleTheme()"
+                        style="padding: 8px 12px; border-radius: 50%;">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <!-- User Sign-In Trigger -->
+                    <div id="auth-trigger-container">
+                        <button class="user-icon-btn" onclick="openAuthModal()">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                    </div>
+
+                    <!-- User Profile -->
+                    <div id="user-profile" style="display: none; align-items: center; gap: 10px;">
+                        <img id="user-img" src="" alt="User"
+                            style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);">
+                        <button class="btn btn-outline" onclick="signOut()"
+                            style="padding: 4px 8px; font-size: 0.75rem;">Logout</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. Hero Section (Visual & Content Left) -->
+        <section class="hero bg-image">
+            <div class="hero-overlay"></div>
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-badge"
+                        style="background: var(--bg-offset); color: var(--text-primary); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin-bottom: 24px; border: 1px solid var(--glass-border);">
+                        Intelligence Layer v1.0.4</div>
+                    <h1 class="text-gradient">INFRASENSE</h1>
+                    <p style="font-size: 1.35rem; color: var(--text-secondary); margin-bottom: 40px; font-weight: 400;">
+                        Predicting infrastructure failure before collapse happens. Using AI-driven risk intelligence to
+                        safeguard roads, bridges, and critical grids.</p>
+                    <div class="btn-group">
+                        <a href="#dashboard" class="btn btn-primary">
+                            Launch Intelligence Map
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+                    </div>
+                </div>
+
+                <!-- Risk Analysis Engine Visual -->
+                <div class="hero-visual">
+                    <img src="engine-view.jpg" alt="Risk Analysis Engine View" class="engine-img">
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Risk Command Center (Map + Health Overview) -->
+        <section id="map-section" style="padding-top: 60px;">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="text-gradient">Regional Risk Command Center</h2>
+                    <p>Live spatial intelligence and aggregated health telemetry.</p>
+                </div>
+
+                <div class="command-center-grid">
+                    <div class="map-container">
+                        <div class="card" style="padding: 0; overflow: hidden; border-radius: 32px; height: 100%;">
+                            <div id="location-status"
+                                style="padding: 10px 20px; background: var(--bg-offset); font-size: 0.9rem; border-bottom: 1px solid var(--border);">
+                                <i class="fas fa-location-crosshairs text-accent"></i> Detecting location...
+                            </div>
+                            <div id="map" style="height: 600px; border: none; width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stats-sidebar">
+                        <div class="card" style="height: 100%; display: flex; flex-direction: column;">
+                            <div>
+                                <h2><i class="fas fa-heartbeat"></i> Health Overview</h2>
+                                <div class="stats-grid-vertical">
+                                    <div class="stat-box high-risk">
+                                        <span class="stat-value" id="high-risk-count">0</span>
+                                        <span class="stat-label">High Risk</span>
+                                    </div>
+                                    <div class="stat-box medium-risk">
+                                        <span class="stat-value" id="medium-risk-count">0</span>
+                                        <span class="stat-label">Medium</span>
+                                    </div>
+                                    <div class="stat-box low-risk">
+                                        <span class="stat-value" id="low-risk-count">0</span>
+                                        <span class="stat-label">Low Risk</span>
+                                    </div>
+                                    <div class="stat-box total-risk">
+                                        <span class="stat-value" id="total-risk">0</span>
+                                        <span class="stat-label">Total Score</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 30px; flex-grow: 1; display: flex; flex-direction: column;">
+                                <h3><i class="fas fa-triangle-exclamation text-accent"></i> Nearby Risk Areas</h3>
+                                <div id="nearby-risk-list"
+                                    style="flex-grow: 1; overflow-y: auto; margin-top: 12px; max-height: 250px;">
+                                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Enable location to see
+                                        nearby risks.</p>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 20px;">
+                                <a href="#dashboard" class="btn btn-primary"
+                                    style="width: 100%; justify-content: center;">
+                                    View Full Registry <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. The Problem -->
+        <section id="problem" class="bg-image">
+            <div class="overlay-dark"></div>
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="text-gradient">Infrastructure fails silently — until it’s too late.</h2>
+                    <p>Current governance models are reactive, relying on visual inspection and citizen complaints after
+                        damage occurs.</p>
+                </div>
+                <div class="problem-grid">
+                    <div class="problem-card">
+                        <i class="fas fa-eye-slash"></i>
+                        <h3>No Early-Warning Systems</h3>
+                        <p>Asset decay is invisible to the human eye. Most collapses happen without any prior visual
+                            warning.</p>
+                    </div>
+                    <div class="problem-card">
+                        <i class="fas fa-network-wired"></i>
+                        <h3>Fragmented Data</h3>
+                        <p>Infrastructure data is siloed, preventing a unified view of system-wide systemic risks.</p>
+                    </div>
+                    <div class="problem-card">
+                        <i class="fas fa-biohazard"></i>
+                        <h3>Disaster-Driven Repairs</h3>
+                        <p>Maintenance budget is allocated to the "loudest" problems rather than the highest risks.</p>
+                    </div>
+                    <div class="problem-card">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                        <h3>Climate Stress Ignored</h3>
+                        <p>Rising temperatures and flooding accelerate decay patterns that standard cycles fail to
+                            catch.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. What INFRASENSE Does -->
+        <section id="features" style="background: var(--bg-primary);">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="text-gradient">Engineered for Systemic Resilience</h2>
+                    <p>Moving from manual oversight to an automated, AI-driven intelligence layer.</p>
+                </div>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-microchip"></i>
+                        <h3>Data Fusion</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary); margin-top: 16px;">Combining
+                            multi-signal metrics into a single source of truth.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-brain"></i>
+                        <h3>AI Engines</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary); margin-top: 16px;">Predictive
+                            structural modeling using local sensor telemetry.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Analytics</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary); margin-top: 16px;">Decision
+                            intelligence for long-term fiscal infrastructure planning.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-check"></i>
+                        <h3>Audit Layer</h3>
+                        <p>Verified maintenance logs for public sector accountability.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. How It Works -->
+        <section id="how-it-works">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="text-gradient">The Intelligence Pipeline</h2>
+                    <p>A four-stage process that transforms raw signal into actionable governance policy.</p>
+                </div>
+                <div class="step-grid">
+                    <div class="step-card">
+                        <div class="step-number">01</div>
+                        <h3>Collection</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary);">Weak signals from sensors and
+                            historical logs.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">02</div>
+                        <h3>Synthesis</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary);">Fusing disparate data into a
+                            high-fidelity digital twin.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">03</div>
+                        <h3>Scoring</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary);">Weighted Risk Score generation per
+                            individual asset.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">04</div>
+                        <h3>Governance</h3>
+                        <p style="font-size: 1rem; color: var(--text-secondary);">Prioritizing repair cycles to prevent
+                            collapse.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PREVIOUS CONTENT: INTEGRATED DASHBOARD -->
+        <section id="dashboard" style="background: var(--bg-offset);">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="text-gradient">Live Intelligence Dashboard</h2>
+                    <p>Real-time monitoring and predictive risk analysis of regional infrastructure assets.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Dashboard Registry -->
+                    <div class="dashboard-full">
+                        <div class="card">
+                            <h2><i class="fas fa-list"></i> Monitored Asset Registry</h2>
+                            <div id="asset-list" class="asset-list">
+                                <!-- Filled by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- 7. Final Call to Action -->
+        <section class="final-cta bg-image">
+            <div class="overlay-dark"></div>
+            <div class="container">
+                <!-- Content removed as per request -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <i class="fas fa-shield-halved text-accent"></i>
+                    <span class="text-gradient">INFRASENSE</span>
+                </div>
+                <!-- Hackathon info and secondary links removed -->
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALS FROM PREVIOUS CONTENT -->
+
+    <!-- Asset Details Modal -->
+    <div id="asset-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAssetModal()">&times;</span>
+            <div id="modal-content">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Form Modal -->
+    <div id="report-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeReportModal()">&times;</span>
+            <h2 style="margin-bottom: 30px;"><i class="fas fa-exclamation-circle text-accent"></i> System Signal
+                Injection (Report Issue)</h2>
+            <form id="report-form">
+                <div class="form-group">
+                    <label class="form-label">Asset Priority Level</label>
+                    <div style="display: flex; gap: 12px;">
+                        <input type="radio" name="urgency" value="low" checked> Low
+                        <input type="radio" name="urgency" value="medium"> Medium
+                        <input type="radio" name="urgency" value="high"> High
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Asset Detail / Location Name</label>
+                    <input type="text" class="form-input" id="location-name" required
+                        placeholder="e.g. Broadway Bridge">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Structural Observation</label>
+                    <textarea class="form-textarea" id="description" rows="4"
+                        placeholder="Describe detected anomalies..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Transmit Signal to Engine</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <span class="close-modal" onclick="closeAuthModal()">&times;</span>
+            <h2 style="margin-bottom: 10px;"><i class="fas fa-shield-halved text-accent"></i> Join INFRASENSE</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Secure access to
+                infrastructure nodes</p>
+
+            <form id="email-login-form">
+                <div class="form-input-group">
+                    <label>Email Address</label>
+                    <input type="email" class="form-input" id="auth-email" required placeholder="name@agency.gov"
+                        style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-offset);">
+                </div>
+                <div class="form-input-group">
+                    <label>Secret Password</label>
+                    <input type="password" class="form-input" id="auth-password" required placeholder="••••••••"
+                        style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-offset);">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Sign In / Create
+                    Account</button>
+            </form>
+
+            <div class="auth-divider">OR</div>
+
+            <div id="g_id_onload" data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+                data-context="signin" data-ux_mode="popup" data-callback="handleCredentialResponse"
+                data-auto_prompt="false">
+            </div>
+            <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
+                data-text="signin_with" data-size="large" data-logo_alignment="left"
+                style="width: 100%; display: flex; justify-content: center;">
+            </div>
+
+            <p style="margin-top: 24px; font-size: 0.75rem; color: var(--text-secondary);">
+                By continuing, you agree to the National Infrastructure Data Policy.
+            </p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="map.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Modal Controls
+        function showReportForm() {
+            document.getElementById('report-modal').style.display = 'flex';
+        }
+        function closeReportModal() {
+            document.getElementById('report-modal').style.display = 'none';
+        }
+        function closeAssetModal() {
+            document.getElementById('asset-modal').style.display = 'none';
+        }
+
+        // Override original functions from script.js that handle UI visibility if needed
+        function showDashboard() {
+            document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>
